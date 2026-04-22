@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#06132A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ESA Camp">
+<title>ESA Summer Camp 2026</title>
+<style>
+:root{--navy:#06132A;--blue:#0D2B5E;--mid:#1A5BA6;--light:#E6F1FB;--green:#3B6D11;--green-bg:#EAF3DE;--amber:#854F0B;--amber-bg:#FAEEDA;--red:#791F1F;--red-bg:#FCEBEB;--gray:#f5f7fa;--border:#e0e8f0;--text:#1a1a1a;--muted:#888;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f7fa;color:var(--text);}
+#app{display:flex;flex-direction:column;height:100%;max-width:430px;margin:0 auto;background:#fff;position:relative;overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,.15);}
+
+/* Status bar */
+.status-bar{height:44px;background:var(--navy);display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0;}
+.status-time{color:#fff;font-size:15px;font-weight:600;}
+.status-icons{color:#fff;font-size:12px;opacity:.9;}
+
+/* Screens */
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden;}
+.screen.active{display:flex;}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.scroll::-webkit-scrollbar{display:none;}
+
+/* Nav bar */
+.navbar{background:#fff;border-top:0.5px solid var(--border);display:flex;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom,8px);}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 0 4px;cursor:pointer;border:none;background:transparent;position:relative;}
+.nav-icon{font-size:22px;line-height:1;}
+.nav-label{font-size:9px;color:var(--muted);margin-top:2px;font-weight:500;}
+.nav-item.active .nav-label{color:var(--blue);}
+.nav-badge{position:absolute;top:4px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:#c0392b;border:1.5px solid #fff;}
+
+/* Hero */
+.hero{background:linear-gradient(160deg,var(--navy) 0%,var(--blue) 60%,var(--mid) 100%);padding:20px 20px 22px;color:#fff;flex-shrink:0;}
+.hero-logo{height:38px;object-fit:contain;margin-bottom:10px;}
+.hero-title{font-size:17px;font-weight:600;}
+.hero-sub{font-size:12px;opacity:.7;margin-top:2px;}
+.hero-greeting{font-size:14px;margin-top:10px;}
+.weather-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.13);border-radius:20px;padding:5px 12px;font-size:12px;margin-top:8px;}
+
+/* Cards */
+.card{background:#fff;border-radius:16px;border:0.5px solid var(--border);padding:16px;margin:0 16px 12px;}
+.card-title{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:10px;}
+.section-hd{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:14px 16px 6px;}
+.stat-row{display:flex;gap:8px;margin:0 16px 12px;}
+.stat-box{flex:1;background:#f0f4fa;border-radius:12px;padding:10px;text-align:center;}
+.stat-num{font-size:20px;font-weight:700;color:var(--blue);}
+.stat-lbl{font-size:10px;color:var(--muted);margin-top:2px;}
+.alert-banner{background:#f0f4fa;border-left:3px solid var(--blue);border-radius:0 10px 10px 0;padding:10px 14px;margin:0 16px 12px;font-size:12px;color:var(--blue);line-height:1.4;}
+
+/* Schedule */
+.sched-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:0.5px solid #f0f0f0;}
+.sched-row:last-child{border-bottom:none;}
+.sched-time{font-size:11px;color:var(--muted);min-width:50px;}
+.sched-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.sched-name{font-size:13px;font-weight:500;}
+.sched-loc{font-size:11px;color:var(--muted);}
+
+/* Quick actions */
+.qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px 16px;}
+.qa-btn{background:#f7f9fc;border:0.5px solid var(--border);border-radius:14px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;}
+.qa-icon{font-size:24px;}
+.qa-lbl{font-size:12px;color:var(--blue);font-weight:600;}
+
+/* Buttons */
+.btn{display:block;width:100%;padding:13px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;border:none;text-align:center;}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-outline{background:transparent;color:var(--blue);border:1.5px solid var(--blue);margin-top:10px;}
+
+/* Pills */
+.pill{display:inline-block;border-radius:10px;padding:2px 9px;font-size:11px;font-weight:600;}
+.pill-green{background:var(--green-bg);color:var(--green);}
+.pill-blue{background:var(--light);color:#0C447C;}
+.pill-amber{background:var(--amber-bg);color:var(--amber);}
+.pill-red{background:var(--red-bg);color:var(--red);}
+.pill-gray{background:#f0f0f0;color:#555;}
+
+/* Forms */
+.form-section{font-size:11px;font-weight:600;color:var(--blue);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 10px;padding-bottom:6px;border-bottom:1.5px solid var(--light);}
+.form-group{margin-bottom:13px;}
+.form-lbl{font-size:12px;color:#555;margin-bottom:4px;display:block;}
+.req{color:#c0392b;}
+.form-input,.form-select,.form-textarea{width:100%;border:1px solid var(--border);border-radius:10px;padding:10px 13px;font-size:14px;color:var(--text);background:#fafbfd;outline:none;-webkit-appearance:none;}
+.form-input:focus,.form-textarea:focus{border-color:var(--blue);}
+.form-row{display:flex;gap:10px;}
+.form-row .form-group{flex:1;}
+.form-textarea{resize:none;}
+.radio-group{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;}
+.radio-pill{border:1.5px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;cursor:pointer;color:#555;background:#fafbfd;}
+.radio-pill.sel{border-color:var(--blue);background:var(--light);color:var(--blue);font-weight:600;}
+.check-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;}
+.chkbox{width:18px;height:18px;border:1.5px solid var(--blue);border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:1px;background:#fff;}
+.chkbox.on{background:var(--blue);}
+.chkbox.on::after{content:'✓';color:#fff;font-size:11px;font-weight:700;}
+.chk-lbl{font-size:12px;color:#555;line-height:1.5;}
+
+/* Step bar */
+.step-wrap{padding:14px 20px 0;background:#fff;border-bottom:0.5px solid var(--border);flex-shrink:0;}
+.step-bar{display:flex;align-items:center;margin-bottom:8px;}
+.step-dot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.step-dot.done{background:var(--blue);color:#fff;}
+.step-dot.active{background:var(--blue);color:#fff;box-shadow:0 0 0 4px #B5D4F4;}
+.step-dot.todo{background:#e8e8e8;color:#999;}
+.step-line{flex:1;height:2px;background:#e0e0e0;}
+.step-line.done{background:var(--blue);}
+.step-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);padding-bottom:10px;}
+.step-labels .cur{color:var(--blue);font-weight:700;}
+
+/* Session cards */
+.sess-card{border:1.5px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;}
+.sess-card.sel{border-color:var(--blue);background:var(--light);}
+.sess-price{font-size:20px;font-weight:700;color:var(--blue);}
+.sess-desc{font-size:12px;color:#777;margin-top:3px;}
+.popular-tag{background:var(--blue);color:#fff;font-size:9px;padding:2px 8px;border-radius:10px;font-weight:700;}
+.week-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;}
+.week-btn{border:1.5px solid var(--border);border-radius:9px;padding:8px 10px;font-size:11px;cursor:pointer;text-align:center;background:#fafbfd;color:#555;}
+.week-btn.sel{border-color:var(--blue);background:var(--light);color:var(--blue);font-weight:600;}
+
+/* Payment */
+.pay-method{border:1.5px solid var(--border);border-radius:14px;padding:13px 15px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;}
+.pay-method.sel{border-color:var(--blue);background:var(--light);}
+.pay-icon{font-size:22px;}
+.pay-lbl{font-size:13px;font-weight:600;}
+.pay-sub{font-size:11px;color:var(--muted);}
+.radio-dot{width:18px;height:18px;border-radius:50%;border:1.5px solid #ccc;margin-left:auto;flex-shrink:0;}
+.radio-dot.sel{border-color:var(--blue);background:var(--blue);box-shadow:inset 0 0 0 4px #fff;}
+
+/* Portal */
+.portal-hero{background:linear-gradient(160deg,var(--navy),var(--blue));padding:18px 20px 22px;color:#fff;flex-shrink:0;}
+.camper-card{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;margin-top:12px;}
+.cam-av{width:48px;height:48px;border-radius:50%;background:var(--mid);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0;}
+.cam-name{font-size:15px;font-weight:600;color:#fff;}
+.cam-meta{font-size:11px;opacity:.8;color:#fff;margin-top:2px;}
+
+/* Tabs */
+.tab-bar{display:flex;border-bottom:0.5px solid var(--border);background:#fff;flex-shrink:0;overflow-x:auto;}
+.tab-bar::-webkit-scrollbar{display:none;}
+.tab{padding:11px 16px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:2.5px solid transparent;}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue);}
+
+/* Avatar */
+.av{width:36px;height:36px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+
+/* Skill bars */
+.skill-row{display:flex;align-items:center;gap:10px;margin-bottom:11px;}
+.skill-lbl{font-size:12px;color:#555;min-width:90px;}
+.skill-bar-wrap{flex:1;background:#e8e8e8;border-radius:4px;height:7px;overflow:hidden;}
+.skill-bar{height:100%;border-radius:4px;}
+.skill-val{font-size:11px;color:var(--muted);min-width:30px;text-align:right;}
+
+/* Photo grid */
+.photo-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;margin:0 16px 12px;}
+.photo-cell{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:26px;}
+
+/* Messages */
+.thread-item{display:flex;gap:10px;padding:14px 16px;border-bottom:0.5px solid #f0f0f0;cursor:pointer;}
+.thread-item.unread{background:#fafcff;}
+.t-name{font-size:13px;font-weight:700;color:var(--text);}
+.t-preview{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px;}
+.t-time{font-size:10px;color:#bbb;white-space:nowrap;}
+.unread-dot{width:9px;height:9px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:4px;}
+.msg-header{background:#fff;border-bottom:0.5px solid var(--border);padding:14px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.back-btn{font-size:26px;color:var(--blue);cursor:pointer;line-height:1;}
+.msg-area{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;}
+.msg-area::-webkit-scrollbar{display:none;}
+.bubble-wrap{display:flex;gap:8px;align-items:flex-end;}
+.bubble-wrap.mine{flex-direction:row-reverse;}
+.bubble{max-width:240px;border-radius:18px;padding:10px 14px;font-size:14px;line-height:1.5;}
+.bubble.theirs{background:#f0f4fa;color:var(--text);border-bottom-left-radius:4px;}
+.bubble.mine{background:var(--blue);color:#fff;border-bottom-right-radius:4px;}
+.b-time{font-size:10px;color:#bbb;margin-top:3px;}
+.b-time.r{text-align:right;}
+.day-lbl{text-align:center;font-size:11px;color:#bbb;margin:6px 0;}
+.msg-input-row{display:flex;gap:8px;padding:10px 14px;border-top:0.5px solid var(--border);background:#fff;flex-shrink:0;padding-bottom:max(10px,env(safe-area-inset-bottom));}
+.msg-in{flex:1;border:1px solid var(--border);border-radius:22px;padding:9px 16px;font-size:14px;color:var(--text);background:#fafbfd;outline:none;}
+.send-btn{width:40px;height:40px;border-radius:50%;background:var(--blue);border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* Donate */
+.donate-hero{background:linear-gradient(160deg,var(--navy),var(--blue));padding:22px 20px 24px;color:#fff;flex-shrink:0;}
+.tier-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px 12px;}
+.tier-card{border:1.5px solid var(--border);border-radius:14px;padding:14px 12px;text-align:center;cursor:pointer;background:#fff;}
+.tier-card.sel{border-color:var(--blue);background:var(--light);}
+.tier-amt{font-size:22px;font-weight:700;color:var(--blue);}
+.tier-impact{font-size:11px;color:#777;margin-top:4px;line-height:1.4;}
+.prog-bar{height:8px;background:#e8e8e8;border-radius:4px;overflow:hidden;margin-top:6px;}
+.prog-fill{height:100%;background:var(--blue);border-radius:4px;}
+.freq-row{display:flex;gap:8px;margin:0 16px 12px;}
+.freq-btn{flex:1;border:1.5px solid var(--border);border-radius:10px;padding:9px 4px;text-align:center;font-size:12px;font-weight:600;cursor:pointer;background:#fff;color:#555;}
+.freq-btn.sel{border-color:var(--blue);color:var(--blue);background:var(--light);}
+.story-card{margin:0 16px 12px;background:#f7f9fc;border:0.5px solid var(--border);border-radius:16px;overflow:hidden;}
+.story-img{background:linear-gradient(135deg,var(--blue),var(--mid));height:70px;display:flex;align-items:center;justify-content:center;font-size:32px;}
+.story-body{padding:12px 14px;}
+
+/* QR */
+.qr-wrap{background:#f0f4fa;border-radius:14px;padding:16px;margin:0 auto 12px;width:fit-content;}
+
+/* Success */
+.success-wrap{display:flex;flex-direction:column;align-items:center;padding:40px 24px;text-align:center;}
+.success-icon{width:80px;height:80px;border-radius:50%;background:var(--green-bg);display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:18px;}
+.confirm-card{background:#f0f4fa;border-radius:14px;padding:14px 18px;width:100%;text-align:left;margin:16px 0;}
+.c-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:0.5px solid var(--border);}
+.c-row:last-child{border-bottom:none;}
+
+/* Info page */
+.info-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:0.5px solid #f0f0f0;}
+.info-row:last-child{border-bottom:none;}
+.sport-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 16px 12px;}
+.sport-card{background:#f7f9fc;border:0.5px solid var(--border);border-radius:14px;padding:12px 10px;}
+.faq-item{border-bottom:0.5px solid #f0f0f0;padding:12px 0;cursor:pointer;}
+.faq-q{font-size:14px;font-weight:600;color:var(--navy);display:flex;justify-content:space-between;align-items:center;}
+.faq-a{font-size:13px;color:#666;margin-top:8px;line-height:1.6;display:none;}
+.faq-item.open .faq-a{display:block;}
+.faq-arrow{color:var(--muted);font-style:normal;transition:transform .2s;}
+.faq-item.open .faq-arrow{display:inline-block;transform:rotate(90deg);}
+
+/* Chip */
+.chip{background:#f0f0f0;color:#555;border-radius:20px;padding:4px 11px;font-size:11px;display:inline-block;margin:3px 3px 0 0;}
+
+/* Waiver box */
+.waiver-box{background:#f7f9fc;border:1px solid var(--border);border-radius:12px;padding:14px;font-size:12px;color:#555;line-height:1.7;max-height:140px;overflow-y:auto;margin-bottom:14px;}
+
+/* Summary */
+.sum-row{display:flex;justify-content:space-between;font-size:14px;padding:9px 0;border-bottom:0.5px solid #f0f0f0;}
+.sum-row:last-child{border-bottom:none;}
+
+/* Age pills */
+.age-row{display:flex;gap:6px;flex-wrap:wrap;margin:0 16px 12px;}
+.age-pill{border-radius:20px;padding:6px 13px;font-size:12px;font-weight:600;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="status-bar">
+    <span class="status-time" id="clock">10:30</span>
+    <span class="status-icons">● ● ▐▐ 🔋</span>
+  </div>
+
+  <!-- ======== HOME ======== -->
+  <div id="sc-home" class="screen active">
+    <div class="scroll">
+      <div class="hero">
+        <img class="hero-logo" src="https://static.wixstatic.com/media/20a0b7_46521e3aac98471e8a5b383fddbbb42d~mv2.png/v1/crop/x_0,y_390,w_2500,h_1147/fill/w_154,h_71,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/ESA%20Logo.png" alt="ESA" onerror="this.style.display='none'">
+        <div class="hero-title">Elite Sports Academy</div>
+        <div class="hero-sub">Summer Camp 2026 · Springville Elem.</div>
+        <div class="hero-greeting">Welcome back, Jordan 👋</div>
+        <div class="weather-pill">☀️ Portland · 72°F · Perfect camp day!</div>
+      </div>
+      <div style="height:14px;"></div>
+      <div class="alert-banner">📢 Permission slip due Friday for Marcus.</div>
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-num">6</div><div class="stat-lbl">Weeks left</div></div>
+        <div class="stat-box"><div class="stat-num">$250</div><div class="stat-lbl">Due Jul 1</div></div>
+        <div class="stat-box"><div class="stat-num">98%</div><div class="stat-lbl">Attendance</div></div>
+      </div>
+      <div class="section-hd">Today's Schedule</div>
+      <div class="card">
+        <div class="sched-row"><div class="sched-time">10:00</div><div class="sched-dot" style="background:#1A5BA6;"></div><div><div class="sched-name">Basketball</div><div class="sched-loc">Main gym</div></div></div>
+        <div class="sched-row"><div class="sched-time">10:35</div><div class="sched-dot" style="background:#3B6D11;"></div><div><div class="sched-name">Soccer</div><div class="sched-loc">Outdoor field</div></div></div>
+        <div class="sched-row"><div class="sched-time">11:10</div><div class="sched-dot" style="background:#854F0B;"></div><div><div class="sched-name">Classroom</div><div class="sched-loc">Room 12</div></div></div>
+        <div class="sched-row"><div class="sched-time">12:00</div><div class="sched-dot" style="background:#888;"></div><div><div class="sched-name">Lunch</div><div class="sched-loc">Cafeteria</div></div></div>
+        <div class="sched-row"><div class="sched-time">1:00</div><div class="sched-dot" style="background:#993C1D;"></div><div><div class="sched-name">Sport of the Day</div><div class="sched-loc">Multi-use court</div></div></div>
+        <div class="sched-row"><div class="sched-time">2:00</div><div class="sched-dot" style="background:#533A89;"></div><div><div class="sched-name">Clubhouse / Video Games</div><div class="sched-loc">Clubhouse</div></div></div>
+      </div>
+      <div class="section-hd">Quick Actions</div>
+      <div class="qa-grid">
+        <div class="qa-btn" onclick="go('register')"><div class="qa-icon">📋</div><div class="qa-lbl">Register</div></div>
+        <div class="qa-btn" onclick="go('portal')"><div class="qa-icon">👦</div><div class="qa-lbl">Camper Portal</div></div>
+        <div class="qa-btn" onclick="go('messages')"><div class="qa-icon">💬</div><div class="qa-lbl">Messages</div></div>
+        <div class="qa-btn" onclick="go('donate')"><div class="qa-icon">🎁</div><div class="qa-lbl">Give to Camp</div></div>
+      </div>
+      <div style="height:20px;"></div>
+    </div>
+    <div class="navbar">
+      <button class="nav-item active" id="nav-home" onclick="go('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+      <button class="nav-item" id="nav-portal" onclick="go('portal')"><div class="nav-icon">👦</div><div class="nav-label">Portal</div></button>
+      <button class="nav-item" id="nav-messages" onclick="go('messages')"><div class="nav-icon">💬</div><div class="nav-label">Messages</div><div class="nav-badge"></div></button>
+      <button class="nav-item" id="nav-donate" onclick="go('donate')"><div class="nav-icon">🎁</div><div class="nav-label">Give</div></button>
+      <button class="nav-item" id="nav-info" onclick="go('info')"><div class="nav-icon">ℹ️</div><div class="nav-label">Camp Info</div></button>
+    </div>
+  </div>
+
+  <!-- ======== REGISTER S1 ======== -->
+  <div id="sc-register" class="screen">
+    <div style="background:linear-gradient(160deg,var(--navy),var(--blue));color:#fff;padding:16px 20px;flex-shrink:0;">
+      <div style="font-size:16px;font-weight:700;">2026 Registration</div>
+      <div style="font-size:12px;opacity:.72;margin-top:2px;">Springville Elem · Jun 22 – Aug 7</div>
+    </div>
+    <div class="step-wrap">
+      <div class="step-bar"><div class="step-dot active">1</div><div class="step-line"></div><div class="step-dot todo">2</div><div class="step-line"></div><div class="step-dot todo">3</div><div class="step-line"></div><div class="step-dot todo">4</div></div>
+      <div class="step-labels"><span class="cur">Camper</span><span>Session</span><span>Parent</span><span>Payment</span></div>
+    </div>
+    <div class="scroll"><div style="padding:16px 20px 30px;">
+      <div class="form-section">Camper Information</div>
+      <div class="form-row"><div class="form-group"><label class="form-lbl">First name <span class="req">*</span></label><input class="form-input" value="Marcus"></div><div class="form-group"><label class="form-lbl">Last name <span class="req">*</span></label><input class="form-input" value="Johnson"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-lbl">Date of birth <span class="req">*</span></label><input class="form-input" value="08/14/2016"></div><div class="form-group"><label class="form-lbl">Gender</label><select class="form-select"><option>Male</option><option>Female</option><option>Non-binary</option></select></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-lbl">Grade (Fall 2026) <span class="req">*</span></label><select class="form-select"><option>K (Rookie)</option><option>1st (Rookie)</option><option>2nd (Star)</option><option selected>3rd (Star)</option><option>4th (Pro)</option><option>5th (Pro)</option><option>6th (Elite)</option><option>7th (Elite)</option><option>8th (Elite)</option></select></div><div class="form-group"><label class="form-lbl">T-shirt size <span class="req">*</span></label><select class="form-select"><option>YS</option><option selected>YM</option><option>YL</option><option>YXL</option></select></div></div>
+      <div class="form-section">Health & Medical</div>
+      <div class="form-group"><label class="form-lbl">Allergies</label><input class="form-input" placeholder="e.g. Peanuts — or None"></div>
+      <div class="form-group"><label class="form-lbl">Medications</label><input class="form-input" placeholder="Name, dose — or None"></div>
+      <div class="form-group"><label class="form-lbl">Medical notes</label><textarea class="form-textarea" rows="2" placeholder="Anything staff should know..."></textarea></div>
+      <div class="form-row"><div class="form-group"><label class="form-lbl">Physician name</label><input class="form-input" placeholder="Dr. Name"></div><div class="form-group"><label class="form-lbl">Physician phone</label><input class="form-input" type="tel" placeholder="(503) 000-0000"></div></div>
+      <div style="height:14px;"></div>
+      <button class="btn btn-primary" onclick="go('reg2')">Continue → Session Selection</button>
+    </div></div>
+    <div class="navbar">
+      <button class="nav-item" onclick="go('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+      <button class="nav-item active" id="nav-register" onclick="go('register')"><div class="nav-icon">📋</div><div class="nav-label">Register</div></button>
+      <button class="nav-item" onclick="go('messages')"><div class="nav-icon">💬</div><div class="nav-label">Messages</div></button>
+      <button class="nav-item" onclick="go('donate')"><div class="nav-icon">🎁</div><div class="nav-label">Give</div></button>
+      <button class="nav-item" onclick="go('info')"><div class="nav-icon">ℹ️</div><div class="nav-label">Camp Info</div></button>
+    </div>
+  </div>
+
+  <!-- ======== REGISTER S2 ======== -->
+  <div id="sc-reg2" class="screen">
+    <div style="background:linear-gradient(160deg,var(--navy),var(--blue));color:#fff;padding:16px 20px;flex-shrink:0;"><div style="font-size:16px;font-weight:700;">Session Selection</div><div style="font-size:12px;opacity:.72;margin-top:2px;">Mon–Fri · 10am–3pm</div></div>
+    <div class="step-wrap">
+      <div class="step-bar"><div class="step-dot done">✓</div><div class="step-line done"></div><div class="step-dot active">2</div><div class="step-line"></div><div class="step-dot todo">3</div><div class="step-line"></div><div class="step-dot todo">4</div></div>
+      <div class="step-labels"><span>Camper</span><span class="cur">Session</span><span>Parent</span><span>Payment</span></div>
+    </div>
+    <div class="scroll"><div style="padding:16px 20px 30px;">
+      <div class="sess-card sel" id="s1" onclick="selSess(1)"><div style="display:flex;justify-content:space-between;align-items:center;"><div class="sess-price">$250<span style="font-size:13px;color:#777;">/wk</span></div><span class="popular-tag">Most popular</span></div><div style="font-weight:700;font-size:14px;margin-top:5px;">Full 8-Week Summer</div><div class="sess-desc">June 22 – Aug 7 · Best value · Total: $2,000</div></div>
+      <div class="sess-card" id="s2" onclick="selSess(2)"><div class="sess-price">$275<span style="font-size:13px;color:#777;">/wk</span></div><div style="font-weight:700;font-size:14px;margin-top:5px;">4-Week Session</div><div class="sess-desc">Any 4 consecutive weeks · Total: $1,100</div></div>
+      <div class="sess-card" id="s3" onclick="selSess(3)"><div class="sess-price">$300<span style="font-size:13px;color:#777;">/wk</span></div><div style="font-weight:700;font-size:14px;margin-top:5px;">1-Week Trial</div><div class="sess-desc">Try ESA with no commitment · Total: $300</div></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;margin-bottom:16px;">Scholarship available. <span style="color:var(--mid);">Learn more →</span></div>
+      <div style="font-size:12px;font-weight:700;color:var(--blue);margin-bottom:8px;">Select your weeks</div>
+      <div class="week-grid">
+        <div class="week-btn sel" onclick="this.classList.toggle('sel')">Wk 1 · Jun 22–26</div>
+        <div class="week-btn sel" onclick="this.classList.toggle('sel')">Wk 2 · Jun 29–Jul 3</div>
+        <div class="week-btn sel" onclick="this.classList.toggle('sel')">Wk 3 · Jul 7–11</div>
+        <div class="week-btn sel" onclick="this.classList.toggle('sel')">Wk 4 · Jul 14–18</div>
+        <div class="week-btn sel" onclick="this.classList.toggle('sel')">Wk 5 · Jul 21–25</div>
+        <div class="week-btn sel" onclick="this.classList.toggle('sel')">Wk 6 · Jul 28–Aug 1</div>
+        <div class="week-btn sel" onclick="this.classList.toggle('sel')">Wk 7 · Aug 4–7</div>
+        <div class="week-btn" style="opacity:.4;">Wk 8 · Aug 11–15*</div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px;margin-bottom:20px;">*Pending district confirmation.</div>
+      <button class="btn btn-primary" onclick="go('reg3')">Continue → Parent Info</button>
+      <button class="btn btn-outline" onclick="go('register')">← Back</button>
+    </div></div>
+    <div class="navbar">
+      <button class="nav-item" onclick="go('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+      <button class="nav-item active"><div class="nav-icon">📋</div><div class="nav-label">Register</div></button>
+      <button class="nav-item" onclick="go('messages')"><div class="nav-icon">💬</div><div class="nav-label">Messages</div></button>
+      <button class="nav-item" onclick="go('donate')"><div class="nav-icon">🎁</div><div class="nav-label">Give</div></button>
+      <button class="nav-item" onclick="go('info')"><div class="nav-icon">ℹ️</div><div class="nav-label">Camp Info</div></button>
+    </div>
+  </div>
+
+  <!-- ======== REGISTER S3 ======== -->
+  <div id="sc-reg3" class="screen">
+    <div style="background:linear-gradient(160deg,var(--navy),var(--blue));color:#fff;padding:16px 20px;flex-shrink:0;"><div style="font-size:16px;font-weight:700;">Parent / Guardian Info</div><div style="font-size:12px;opacity:.72;margin-top:2px;">Step 3 of 4</div></div>
+    <div class="step-wrap">
+      <div class="step-bar"><div class="step-dot done">✓</div><div class="step-line done"></div><div class="step-dot done">✓</div><div class="step-line done"></div><div class="step-dot active">3</div><div class="step-line"></div><div class="step-dot todo">4</div></div>
+      <div class="step-labels"><span>Camper</span><span>Session</span><span class="cur">Parent</span><span>Payment</span></div>
+    </div>
+    <div class="scroll"><div style="padding:16px 20px 30px;">
+      <div class="form-section">Primary Parent / Guardian</div>
+      <div class="form-row"><div class="form-group"><label class="form-lbl">First name <span class="req">*</span></label><input class="form-input" value="Jordan"></div><div class="form-group"><label class="form-lbl">Last name <span class="req">*</span></label><input class="form-input" value="Johnson"></div></div>
+      <div class="form-group"><label class="form-lbl">Relationship <span class="req">*</span></label><select class="form-select"><option selected>Parent</option><option>Guardian</option><option>Grandparent</option><option>Other</option></select></div>
+      <div class="form-group"><label class="form-lbl">Email <span class="req">*</span></label><input class="form-input" type="email" value="jordan@email.com"></div>
+      <div class="form-row"><div class="form-group"><label class="form-lbl">Cell phone <span class="req">*</span></label><input class="form-input" type="tel" value="(503) 555-0102"></div><div class="form-group"><label class="form-lbl">Work phone</label><input class="form-input" type="tel" placeholder="Optional"></div></div>
+      <div class="form-group"><label class="form-lbl">Address <span class="req">*</span></label><input class="form-input" placeholder="Street address"></div>
+      <div class="form-row"><div class="form-group"><label class="form-lbl">City</label><input class="form-input" value="Portland"></div><div class="form-group"><label class="form-lbl">Zip</label><input class="form-input" value="97229"></div></div>
+      <div class="form-section">Emergency Contact</div>
+      <div class="form-row"><div class="form-group"><label class="form-lbl">Name <span class="req">*</span></label><input class="form-input" placeholder="Full name"></div><div class="form-group"><label class="form-lbl">Relationship</label><input class="form-input" placeholder="e.g. Aunt"></div></div>
+      <div class="form-group"><label class="form-lbl">Phone <span class="req">*</span></label><input class="form-input" type="tel" placeholder="(503) 000-0000"></div>
+      <div class="form-section">Authorized Pickup</div>
+      <div class="form-group"><label class="form-lbl">Person 1</label><input class="form-input" value="Jordan Johnson (Parent)"></div>
+      <div class="form-group"><label class="form-lbl">Person 2</label><input class="form-input" placeholder="Name & relationship"></div>
+      <div class="form-group"><label class="form-lbl">Person 3</label><input class="form-input" placeholder="Name & relationship"></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:-6px;margin-bottom:16px;">Photo ID required at pickup.</div>
+      <button class="btn btn-primary" onclick="go('reg4')">Continue → Review & Pay</button>
+      <button class="btn btn-outline" onclick="go('reg2')">← Back</button>
+    </div></div>
+    <div class="navbar">
+      <button class="nav-item" onclick="go('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+      <button class="nav-item active"><div class="nav-icon">📋</div><div class="nav-label">Register</div></button>
+      <button class="nav-item" onclick="go('messages')"><div class="nav-icon">💬</div><div class="nav-label">Messages</div></button>
+      <button class="nav-item" onclick="go('donate')"><div class="nav-icon">🎁</div><div class="nav-label">Give</div></button>
+      <button class="nav-item" onclick="go('info')"><div class="nav-icon">ℹ️</div><div class="nav-label">Camp Info</div></button>
+    </div>
+  </div>
+
+  <!-- ======== REGISTER S4 ======== -->
+  <div id="sc-reg4" class="screen">
+    <div style="background:linear-gradient(160deg,var(--navy),var(--blue));color:#fff;padding:16px 20px;flex-shrink:0;"><div style="font-size:16px;font-weight:700;">Review & Payment</div><div style="font-size:12px;opacity:.72;margin-top:2px;">Step 4 of 4</div></div>
+    <div class="step-wrap">
+      <div class="step-bar"><div class="step-dot done">✓</div><div class="step-line done"></div><div class="step-dot done">✓</div><div class="step-line done"></div><div class="step-dot done">✓</div><div class="step-line done"></div><div class="step-dot active">4</div></div>
+      <div class="step-labels"><span>Camper</span><span>Session</span><span>Parent</span><span class="cur">Payment</span></div>
+    </div>
+    <div class="scroll"><div style="padding:16px 20px 30px;">
+      <div class="form-section">Order Summary</div>
+      <div class="card" style="margin:0 0 16px;">
+        <div class="sum-row"><span style="color:#666;">Camper</span><span style="font-weight:700;">Marcus Johnson, Age 9</span></div>
+        <div class="sum-row"><span style="color:#666;">Session</span><span>8-Week Full Summer</span></div>
+        <div class="sum-row"><span style="color:#666;">Dates</span><span>Jun 22 – Aug 7</span></div>
+        <div class="sum-row"><span style="color:#666;">Rate</span><span>$250/week × 8</span></div>
+        <div class="sum-row"><span style="font-weight:700;">Total</span><span style="font-size:17px;font-weight:700;color:var(--blue);">$2,000</span></div>
+      </div>
+      <div class="form-section">Liability Waiver</div>
+      <div class="waiver-box">I, the undersigned parent/guardian, give permission for my child to participate in all Elite Sports Academy summer camp activities. I acknowledge that participation in sports involves inherent risks of injury and agree to release, discharge, and hold harmless Elite Sports Academy, its staff, coaches, and volunteers from any and all liability for personal injury, accident, or illness. I authorize ESA staff to administer first aid and seek emergency medical treatment if necessary. I consent to the use of photographs of my child for ESA promotional purposes unless I indicate otherwise in writing.</div>
+      <div class="check-row" onclick="toggleChk('c1','b1')"><div class="chkbox on" id="b1"></div><div class="chk-lbl">I agree to the Liability Waiver & Release</div></div>
+      <div class="check-row" onclick="toggleChk('c2','b2')"><div class="chkbox on" id="b2"></div><div class="chk-lbl">I consent to photos/video of my child for ESA promotions</div></div>
+      <div class="check-row" onclick="toggleChk('c3','b3')"><div class="chkbox on" id="b3"></div><div class="chk-lbl">I authorize ESA staff to administer first aid if needed</div></div>
+      <div class="form-section">Payment Method</div>
+      <div class="pay-method sel" id="pm1" onclick="selPay(1)"><div class="pay-icon">💳</div><div><div class="pay-lbl">Credit / Debit card</div><div class="pay-sub">Visa ending 4242</div></div><div class="radio-dot sel" id="pr1"></div></div>
+      <div class="pay-method" id="pm2" onclick="selPay(2)"><div class="pay-icon">🏦</div><div><div class="pay-lbl">Bank transfer (ACH)</div><div class="pay-sub">Free · 2–3 business days</div></div><div class="radio-dot" id="pr2"></div></div>
+      <div class="pay-method" id="pm3" onclick="selPay(3)"><div class="pay-icon">📅</div><div><div class="pay-lbl">Payment plan</div><div class="pay-sub">4 installments of $500</div></div><div class="radio-dot" id="pr3"></div></div>
+      <div class="form-section">E-Signature</div>
+      <div class="form-group"><label class="form-lbl">Type your full legal name <span class="req">*</span></label><input class="form-input" value="Jordan Johnson"></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:-6px;margin-bottom:18px;">Signing confirms all information is accurate.</div>
+      <button class="btn btn-primary" onclick="go('success')">✓ Complete Registration — $2,000</button>
+      <div style="text-align:center;font-size:12px;color:var(--muted);margin-top:10px;">🔒 Secure payment · 501(c)(3) EIN 47-5093687</div>
+      <button class="btn btn-outline" onclick="go('reg3')">← Back</button>
+    </div></div>
+    <div class="navbar">
+      <button class="nav-item" onclick="go('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+      <button class="nav-item active"><div class="nav-icon">📋</div><div class="nav-label">Register</div></button>
+      <button class="nav-item" onclick="go('messages')"><div class="nav-icon">💬</div><div class="nav-label">Messages</div></button>
+      <button class="nav-item" onclick="go('donate')"><div class="nav-icon">🎁</div><div class="nav-label">Give</div></button>
+      <button class="nav-item" onclick="go('info')"><div class="nav-icon">ℹ️</div><div class="nav-label">Camp Info</div></button>
+    </div>
+  </div>
+
+  <!-- ======== SUCCESS ======== -->
+  <div id="sc-success" class="screen">
+    <div class="scroll"><div class="success-wrap">
+      <div class="success-icon">🎉</div>
+      <div style="font-size:22px;font-weight:700;color:var(--navy);margin-bottom:6px;">You're registered!</div>
+      <div style="font-size:14px;color:#666;line-height:1.7;margin-bottom:4px;">Marcus is all set for ESA Summer Camp 2026. We can't wait to see him on the court!</div>
+      <div class="confirm-card">
+        <div class="c-row"><span style="color:var(--muted);">Camper</span><span style="font-weight:700;">Marcus Johnson</span></div>
+        <div class="c-row"><span style="color:var(--muted);">Session</span><span>8-Week Full Summer</span></div>
+        <div class="c-row"><span style="color:var(--muted);">Dates</span><span>Jun 22 – Aug 7</span></div>
+        <div class="c-row"><span style="color:var(--muted);">Location</span><span>Springville Elem.</span></div>
+        <div class="c-row"><span style="color:var(--muted);">Total paid</span><span style="color:var(--green);font-weight:700;">$2,000</span></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:20px;">Confirmation sent to jordan@email.com</div>
+      <button class="btn btn-primary" onclick="go('home')" style="width:100%;margin-bottom:10px;">Go to Home →</button>
+      <button class="btn btn-outline" onclick="go('portal')" style="width:100%;">View Camper Portal</button>
+    </div></div>
+    <div class="navbar">
+      <button class="nav-item" onclick="go('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+      <button class="nav-item" onclick="go('portal')"><div class="nav-icon">👦</div><div class="nav-label">Portal</div></button>
+      <button class="nav-item" onclick="go('messages')"><div class="nav-icon">💬</div><div class="nav-label">Messages</div></button>
+      <button class="nav-item" onclick="go('donate')"><div class="nav-icon">🎁</div><div class="nav-label">Give</div></button>
+      <button class="nav-item" onclick="go('info')"><div class="nav-icon">ℹ️</div><div class="nav-label">Camp Info</div></button>
+    </div>
+  </div>
+
+  <!-- ======== PORTAL ======== -->
+  <div id="sc-portal" class="screen">
+    <div class="portal-hero">
+      <div style="font-size:16px;font-weight:700;">Camper Portal</div>
+      <div style="font-size:12px;opacity:.72;margin-top:2px;">Springville Elementary · Week 3 of 8</div>
+      <div class="camper-card">
+        <div class="cam-av">MJ</div>
+        <div><div class="cam-name">Marcus Johnson</div><div class="cam-meta">Star Group · 3rd Grade · Age 9</div><div style="margin-top:5px;"><span class="pill pill-green">✓ Checked in today</span></div></div>
+      </div>
+    </div>
+    <div class="tab-bar" id="ptabs">
+      <div class="tab active" onclick="pTab('feed')">Updates</div>
+      <div class="tab" onclick="pTab('skills')">Skills</div>
+      <div class="tab" onclick="pTab('photos')">Photos</div>
+      <div class="tab" onclick="pTab('coaches')">Coaches</div>
+      <div class="tab" onclick="pTab('qr')">Pickup QR</div>
+      <div class="tab" onclick="pTab('refer')">Refer</div>
+    </div>
+    <div id="pt-feed" class="scroll" style="padding:0 16px 16px;">
+      <div style="height:10px;"></div>
+      <div style="display:flex;gap:10px;padding:10px 0;border-bottom:0.5px solid #f0f0f0;"><div style="width:52px;height:52px;border-radius:12px;background:#f0f4fa;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🏀</div><div><div style="font-size:14px;font-weight:700;">Marcus hit 5 free throws today!</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Coach Darius · Today 2:15pm</div><div style="margin-top:4px;"><span class="pill pill-green">Achievement unlocked</span></div></div></div>
+      <div style="display:flex;gap:10px;padding:10px 0;border-bottom:0.5px solid #f0f0f0;"><div style="width:52px;height:52px;border-radius:12px;background:#f0f4fa;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">📸</div><div><div style="font-size:14px;font-weight:700;">Week 3 photo gallery is live</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">ESA Staff · Yesterday 4pm</div></div></div>
+      <div style="display:flex;gap:10px;padding:10px 0;border-bottom:0.5px solid #f0f0f0;"><div style="width:52px;height:52px;border-radius:12px;background:#f0f4fa;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🏆</div><div><div style="font-size:14px;font-weight:700;">Camp Olympics — Star group took bronze!</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">ESA Staff · Mon</div></div></div>
+      <div style="display:flex;gap:10px;padding:10px 0;"><div style="width:52px;height:52px;border-radius:12px;background:#f0f4fa;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">⚽</div><div><div style="font-size:14px;font-weight:700;">Marcus scored his first soccer goal!</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Coach Maya · Fri</div></div></div>
+    </div>
+    <div id="pt-skills" class="scroll" style="display:none;padding:16px;">
+      <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:2px;">Week 3 Progress Report</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">Assessed by coaching staff · Jun 30</div>
+      <div style="font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;">🏀 Basketball</div>
+      <div class="skill-row"><div class="skill-lbl">Dribbling</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:82%;background:var(--blue);"></div></div><div class="skill-val">82%</div></div>
+      <div class="skill-row"><div class="skill-lbl">Shooting</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:70%;background:var(--blue);"></div></div><div class="skill-val">70%</div></div>
+      <div class="skill-row"><div class="skill-lbl">Teamwork</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:90%;background:var(--blue);"></div></div><div class="skill-val">90%</div></div>
+      <div style="font-size:11px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 12px;">⚽ Soccer</div>
+      <div class="skill-row"><div class="skill-lbl">Dribbling</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:60%;background:var(--green);"></div></div><div class="skill-val">60%</div></div>
+      <div class="skill-row"><div class="skill-lbl">Game IQ</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:72%;background:var(--green);"></div></div><div class="skill-val">72%</div></div>
+      <div style="font-size:11px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 12px;">🌟 Character</div>
+      <div class="skill-row"><div class="skill-lbl">Leadership</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:88%;background:var(--amber);"></div></div><div class="skill-val">88%</div></div>
+      <div class="skill-row"><div class="skill-lbl">Sportsmanship</div><div class="skill-bar-wrap"><div class="skill-bar" style="width:95%;background:var(--amber);"></div></div><div class="skill-val">95%</div></div>
+      <div style="background:#f0f4fa;border-radius:12px;padding:14px;margin-top:8px;"><div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:5px;">Coach's Note</div><div style="font-size:13px;color:#555;line-height:1.6;font-style:italic;">"Marcus has been a standout leader this week. His free throw work is paying off and he's really stepped up supporting teammates."</div><div style="font-size:12px;color:var(--muted);margin-top:4px;">— Coach Darius</div></div>
+    </div>
+    <div id="pt-photos" class="scroll" style="display:none;">
+      <div style="padding:14px 16px 8px;font-size:12px;color:var(--muted);">Week 3 · 14 photos</div>
+      <div class="photo-grid">
+        <div class="photo-cell" style="background:#dbe8f8;">🏀</div><div class="photo-cell" style="background:#d4ecd4;">⚽</div><div class="photo-cell" style="background:#f0e6d8;">🏈</div>
+        <div class="photo-cell" style="background:#e8e0f0;">🎮</div><div class="photo-cell" style="background:#dbe8f8;">🏆</div><div class="photo-cell" style="background:#fce8d8;">🎨</div>
+        <div class="photo-cell" style="background:#d4ecd4;">🤝</div><div class="photo-cell" style="background:#dbe8f8;">🏀</div><div class="photo-cell" style="background:#f0e6d8;">🏅</div>
+      </div>
+      <div style="padding:0 16px 16px;"><button class="btn btn-outline" style="font-size:13px;padding:10px 0;">Download all photos</button></div>
+    </div>
+    <div id="pt-coaches" class="scroll" style="display:none;padding:16px;">
+      <div class="card" style="margin:0 0 12px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><div class="av" style="background:var(--blue);">DR</div><div style="flex:1;"><div style="font-size:14px;font-weight:700;">Coach Darius R.</div><div style="font-size:12px;color:var(--muted);">Basketball · 5 yrs ESA</div></div><button onclick="go('thread-darius')" style="background:var(--light);border:none;border-radius:8px;padding:6px 12px;font-size:12px;color:var(--blue);font-weight:700;cursor:pointer;">Message</button></div>
+        <div style="font-size:13px;color:#666;line-height:1.6;">Played D3 basketball at Western Oregon. Passionate about fundamentals and confidence-building.</div>
+        <div style="margin-top:8px;"><span class="chip">Basketball</span><span class="chip">Flag Football</span></div>
+      </div>
+      <div class="card" style="margin:0 0 12px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><div class="av" style="background:var(--green);">MP</div><div style="flex:1;"><div style="font-size:14px;font-weight:700;">Coach Maya P.</div><div style="font-size:12px;color:var(--muted);">Soccer · 3 yrs ESA</div></div><button onclick="go('thread-maya')" style="background:var(--light);border:none;border-radius:8px;padding:6px 12px;font-size:12px;color:var(--blue);font-weight:700;cursor:pointer;">Message</button></div>
+        <div style="font-size:13px;color:#666;line-height:1.6;">Former club soccer player. Loves helping kids discover a love for the game.</div>
+        <div style="margin-top:8px;"><span class="chip">Soccer</span><span class="chip">Sport of the Day</span></div>
+      </div>
+    </div>
+    <div id="pt-qr" class="scroll" style="display:none;padding:16px;">
+      <div class="card" style="margin:0;text-align:center;">
+        <div style="font-size:15px;font-weight:700;margin-bottom:4px;">Marcus's Pickup Code</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">Show to staff at pickup. Resets daily at midnight.</div>
+        <div class="qr-wrap"><svg width="130" height="130" viewBox="0 0 120 120"><rect x="0" y="0" width="40" height="40" rx="4" fill="#06132A"/><rect x="5" y="5" width="30" height="30" rx="2" fill="#fff"/><rect x="10" y="10" width="20" height="20" rx="1" fill="#06132A"/><rect x="80" y="0" width="40" height="40" rx="4" fill="#06132A"/><rect x="85" y="5" width="30" height="30" rx="2" fill="#fff"/><rect x="90" y="10" width="20" height="20" rx="1" fill="#06132A"/><rect x="0" y="80" width="40" height="40" rx="4" fill="#06132A"/><rect x="5" y="85" width="30" height="30" rx="2" fill="#fff"/><rect x="10" y="90" width="20" height="20" rx="1" fill="#06132A"/><rect x="50" y="50" width="8" height="8" fill="#06132A"/><rect x="62" y="50" width="8" height="8" fill="#06132A"/><rect x="74" y="50" width="8" height="8" fill="#06132A"/><rect x="50" y="62" width="8" height="8" fill="#06132A"/><rect x="74" y="62" width="8" height="8" fill="#06132A"/><rect x="50" y="74" width="8" height="8" fill="#06132A"/><rect x="62" y="74" width="8" height="8" fill="#06132A"/></svg></div>
+        <div style="font-size:26px;font-weight:700;color:var(--blue);letter-spacing:.12em;margin-bottom:4px;">ESA-7842</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Valid today only · Jun 30, 2026</div>
+        <div style="background:var(--amber-bg);border-radius:12px;padding:12px;"><div style="font-size:12px;font-weight:700;color:var(--amber);margin-bottom:3px;">Authorized pickup:</div><div style="font-size:13px;color:#633806;">Jordan Johnson (Parent)</div><div style="font-size:13px;color:#633806;">Maya Thompson (Aunt)</div></div>
+      </div>
+    </div>
+    <div id="pt-refer" class="scroll" style="display:none;padding:16px;">
+      <div class="card" style="margin:0;text-align:center;">
+        <div style="font-size:28px;margin-bottom:8px;">🎉</div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:6px;">Bring a Friend Bonus</div>
+        <div style="font-size:13px;color:#666;line-height:1.6;margin-bottom:16px;">Refer a family and you both get <strong style="color:var(--blue);">$25 off</strong> your next week. No limit!</div>
+        <div style="background:var(--light);border-radius:12px;padding:14px;font-size:20px;font-weight:700;color:var(--blue);letter-spacing:.1em;margin-bottom:12px;">MARCUS2026</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:16px;">2 families referred · $50 credit earned</div>
+        <button class="btn btn-primary" style="margin-bottom:10px;">📤 Share My Code</button>
+        <button class="btn btn-outline">Copy link</button>
+      </div>
+    </div>
+    <div class="navbar">
+      <button class="nav-item" onclick="go('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+      <button class="nav-item active"><div class="nav-icon">👦</div><div class="nav-label">Portal</div></button>
+      <button class="nav-item" onclick="go('messages')"><div class="nav-icon">💬</div><div class="nav-label">Messages</div><div class="nav-badge"></div></button>
+      <button class="nav-item" onclick="go('donate')"><div class="nav-icon">🎁</div><div class="nav-label">Give</div></button>
+      <button class="nav-item" onclick="go('info')"><div class="nav-icon">ℹ️</div><div class="nav-label">Camp Info</div></button>
+    </div>
+  </div>
+
+  <!-- ======== MESSAGES LIST ======== -->
+  <div id="sc-messages" class="screen">
+    <div style="background:linear-gradient(160deg,var(--navy),var(--blue));color:#fff;padding:18px 20px 20px;flex-shrink:0;"><div style="font-size:18px;font-weight:700;">Messages</div><div style="font-size:12px;opacity:.72;margin-top:2px;">Stay connected with coaches & ESA staff</div></div>
+    <div class="scroll">
+      <div class="thread-item unread" onclick="go('thread-darius')"><div class="av" style="background:var(--blue);">DR</div><div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;align-items:baseline;"><div class="t-name">Coach Darius R.</div><div class="t-time">2:15pm</div></div><div class="t-preview">Marcus hit 5 free throws today! 🏀</div></div><div class="unread-dot"></div></div>
+      <div class="thread-item" onclick="go('thread-maya')"><div class="av" style="background:var(--green);">MP</div><div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;align-items:baseline;"><div class="t-name">Coach Maya P.</div><div class="t-time">Yesterday</div></div><div class="t-preview">He scored his first goal in scrimmage 😄</div></div></div>
+      <div class="thread-item unread" onclick="go('thread-esa')"><div class="av" style="background:var(--mid);font-size:10px;">ESA</div><div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;align-items:baseline;"><div class="t-name">ESA Staff</div><div class="t-time">Mon</div></div><div class="t-preview">Reminder: Week 4 permission slip due Friday</div></div><div class="unread-dot"></div></div>
+      <div class="thread-item" onclick="go('thread-tyrell')"><div class="av" style="background:#993C1D;">TW</div><div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;align-items:baseline;"><div class="t-name">Coach Tyrell W.</div><div class="t-time">Sat</div></div><div class="t-preview">Marcus was a star at flag football today!</div></div></div>
+    </div>
+    <div class="navbar">
+      <button class="nav-item" onclick="go('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+      <button class="nav-item" onclick="go('portal')"><div class="nav-icon">👦</div><div class="nav-label">Portal</div></button>
+      <button class="nav-item active"><div class="nav-icon">💬</div><div class="nav-label">Messages</div></button>
+      <button class="nav-item" onclick="go('donate')"><div class="nav-icon">🎁</div><div class="nav-label">Give</div></button>
+      <button class="nav-item" onclick="go('info')"><div class="nav-icon">ℹ️</div><div class="nav-label">Camp Info</div></button>
+    </div>
+  </div>
+
+  <!-- ======== THREAD: DARIUS ======== -->
+  <div id="sc-thread-darius" class="screen">
+    <div class="msg-header"><div class="back-btn" onclick="go('messages')">‹</div><div class="av" style="background:var(--blue);">DR</div><div><div style="font-size:14px;font-weight:700;">Coach Darius R.</div><div style="font-size:12px;color:var(--muted);">Basketball · usually responds same day</div></div></div>
+    <div class="msg-area" id="da-area">
+      <div class="day-lbl">Monday, Jun 28</div>
+      <div class="bubble-wrap"><div class="av" style="background:var(--blue);width:28px;height:28px;font-size:10px;">DR</div><div><div class="bubble theirs">Hi Jordan! Marcus is settling in really well with the Star group.</div><div class="b-time">9:02am</div></div></div>
+      <div class="bubble-wrap mine"><div><div class="bubble mine">That's great to hear! He was nervous his first week.</div><div class="b-time r">9:14am</div></div></div>
+      <div class="bubble-wrap"><div class="av" style="background:var(--blue);width:28px;height:28px;font-size:10px;">DR</div><div><div class="bubble theirs">You'd never know it now! He's one of the most coachable kids I've worked with.</div><div class="b-time">9:16am</div></div></div>
+      <div class="day-lbl">Today, Jun 30</div>
+      <div class="bubble-wrap"><div class="av" style="background:var(--blue);width:28px;height:28px;font-size:10px;">DR</div><div><div class="bubble theirs">Marcus had a great session — hit 5 free throws in a row! 🏀</div><div class="b-time">2:15pm</div></div></div>
+      <div class="bubble-wrap mine"><div><div class="bubble mine">No way!! He's been practicing in the driveway every evening 😄</div><div class="b-time r">2:32pm</div></div></div>
+    </div>
+    <div class="msg-input-row"><input class="msg-in" id="da-in" placeholder="Message Coach Darius…" onkeydown="if(event.key==='Enter')sendMsg('da')"><button class="send-btn" onclick="sendMsg('da')">↑</button></div>
+  </div>
+
+  <!-- ======== THREAD: MAYA ======== -->
+  <div id="sc-thread-maya" class="screen">
+    <div class="msg-header"><div class="back-btn" onclick="go('messages')">‹</div><div class="av" style="background:var(--green);">MP</div><div><div style="font-size:14px;font-weight:700;">Coach Maya P.</div><div style="font-size:12px;color:var(--muted);">Soccer · usually responds same day</div></div></div>
+    <div class="msg-area">
+      <div class="day-lbl">Friday, Jun 27</div>
+      <div class="bubble-wrap"><div class="av" style="background:var(--green);width:28px;height:28px;font-size:10px;">MP</div><div><div class="bubble theirs">He scored his first goal in scrimmage — you should've seen his face 😄</div><div class="b-time">3:10pm</div></div></div>
+      <div class="bubble-wrap mine"><div><div class="bubble mine">That is the best news!! He thought he was too slow for soccer 😅</div><div class="b-time r">3:45pm</div></div></div>
+      <div class="bubble-wrap"><div class="av" style="background:var(--green);width:28px;height:28px;font-size:10px;">MP</div><div><div class="bubble theirs">Not at all — his hustle is fantastic. Tell him to keep believing! ⚽</div><div class="b-time">3:47pm</div></div></div>
+    </div>
+    <div class="msg-input-row"><input class="msg-in" id="ma-in" placeholder="Message Coach Maya…" onkeydown="if(event.key==='Enter')sendMsg('ma')"><button class="send-btn" onclick="sendMsg('ma')">↑</button></div>
+  </div>
+
+  <!-- ======== THREAD: ESA ======== -->
+  <div id="sc-thread-esa" class="screen">
+    <div class="msg-header"><div class="back-btn" onclick="go('messages')">‹</div><div class="av" style="background:var(--mid);font-size:10px;">ESA</div><div><div style="font-size:14px;font-weight:700;">ESA Staff</div><div style="font-size:12px;color:var(--muted);">(503) 941-0016</div></div></div>
+    <div class="msg-area">
+      <div class="day-lbl">Monday, Jun 30</div>
+      <div class="bubble-wrap"><div class="av" style="background:var(--mid);width:28px;height:28px;font-size:9px;">ESA</div><div><div class="bubble theirs">Hi Jordan! Reminder: Week 4 permission slip is due by Friday. Sign it in the app under Camper Portal → Updates.</div><div class="b-time">10:00am</div></div></div>
+      <div class="bubble-wrap"><div class="av" style="background:var(--mid);width:28px;height:28px;font-size:9px;">ESA</div><div><div class="bubble theirs">Also — Week 4 is Camp Olympics week. Marcus won't want to miss it! 🏆</div><div class="b-time">10:01am</div></div></div>
+    </div>
+    <div class="msg-input-row"><input class="msg-in" id="es-in" placeholder="Reply to ESA Staff…" onkeydown="if(event.key==='Enter')sendMsg('es')"><button class="send-btn" onclick="sendMsg('es')">↑</button></div>
+  </div>
+
+  <!-- ======== THREAD: TYRELL ======== -->
+  <div id="sc-thread-tyrell" class="screen">
+    <div class="msg-header"><div class="back-btn" onclick="go('messages')">‹</div><div class="av" style="background:#993C1D;">TW</div><div><div style="font-size:14px;font-weight:700;">Coach Tyrell W.</div><div style="font-size:12px;color:var(--muted);">Multi-sport</div></div></div>
+    <div class="msg-area">
+      <div class="day-lbl">Saturday, Jun 28</div>
+      <div class="bubble-wrap"><div class="av" style="background:#993C1D;width:28px;height:28px;font-size:10px;">TW</div><div><div class="bubble theirs">Marcus was a total star at flag football — intercepted two passes and scored a TD 🏈</div><div class="b-time">12:30pm</div></div></div>
+      <div class="bubble-wrap mine"><div><div class="bubble mine">Wow!! He didn't even mention it. Thank you so much!</div><div class="b-time r">1:02pm</div></div></div>
+    </div>
+    <div class="msg-input-row"><input class="msg-in" id="tw-in" placeholder="Message Coach Tyrell…" onkeydown="if(event.key==='Enter')sendMsg('tw')"><button class="send-btn" onclick="sendMsg('tw')">↑</button></div>
+  </div>
+
+  <!-- ======== DONATE ======== -->
+  <div id="sc-donate" class="screen">
+    <div class="donate-hero">
+      <img class="hero-logo" src="https://static.wixstatic.com/media/20a0b7_46521e3aac98471e8a5b383fddbbb42d~mv2.png/v1/crop/x_0,y_390,w_2500,h_1147/fill/w_154,h_71,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/ESA%20Logo.png" alt="ESA" onerror="this.style.display='none'">
+      <div style="font-size:20px;font-weight:700;color:#fff;">Give to Camp</div>
+      <div style="font-size:13px;opacity:.8;color:#fff;margin-top:5px;line-height:1.6;">Your gift sponsors a child who can't afford camp. 100% goes to programming and scholarships.</div>
+    </div>
+    <div class="scroll">
+      <div style="height:12px;"></div>
+      <div class="section-hd">Impact so far</div>
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-num">47</div><div class="stat-lbl">Kids sponsored</div></div>
+        <div class="stat-box"><div class="stat-num">$12k</div><div class="stat-lbl">Raised '26</div></div>
+        <div class="stat-box"><div class="stat-num">100%</div><div class="stat-lbl">To programs</div></div>
+      </div>
+      <div class="section-hd">Summer goal</div>
+      <div style="margin:0 16px 14px;"><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;"><span>$8,160 raised</span><span>Goal: $12,000</span></div><div class="prog-bar"><div class="prog-fill" style="width:68%;"></div></div><div style="font-size:12px;color:var(--muted);margin-top:5px;">68% · 23 days left</div></div>
+      <div class="section-hd">A child's story</div>
+      <div class="story-card"><div class="story-img">🌟</div><div class="story-body"><div style="font-size:14px;font-weight:700;color:var(--navy);">Deon, Age 10 — Scholarship Camper</div><div style="font-size:13px;color:#666;margin-top:5px;line-height:1.6;font-style:italic;">"I never thought I'd get to go to a sports camp. This summer changed my life."</div></div></div>
+      <div class="section-hd">Choose an amount</div>
+      <div class="tier-grid">
+        <div class="tier-card" id="t25" onclick="selTier(25)"><div class="tier-amt">$25</div><div class="tier-impact">Snacks for 1 child, 1 week</div></div>
+        <div class="tier-card sel" id="t50" onclick="selTier(50)"><div class="tier-amt">$50</div><div class="tier-impact">Camp supplies for 1 child</div></div>
+        <div class="tier-card" id="t100" onclick="selTier(100)"><div class="tier-amt">$100</div><div class="tier-impact">Half a week of camp</div></div>
+        <div class="tier-card" id="t250" onclick="selTier(250)"><div class="tier-amt">$250</div><div class="tier-impact">Sponsors 1 full week</div></div>
+      </div>
+      <div class="section-hd">Frequency</div>
+      <div class="freq-row">
+        <div class="freq-btn sel" id="fr-once" onclick="selFreq('once')">One-time</div>
+        <div class="freq-btn" id="fr-monthly" onclick="selFreq('monthly')">Monthly</div>
+        <div class="freq-btn" id="fr-annual" onclick="selFreq('annual')">Annual</div>
+      </div>
+      <div style="padding:0 16px 24px;">
+        <div class="check-row" onclick="toggleChk('d1','db1')"><div class="chkbox on" id="db1"></div><div class="chk-lbl">I'd like a tax-deductible receipt (EIN 47-5093687)</div></div>
+        <button class="btn btn-primary" id="donate-btn" onclick="go('donate-thanks')" style="margin-top:8px;">Donate $50 →</button>
+        <div style="text-align:center;font-size:12px;color:var(--muted);margin-top:10px;">🔒 Secure · Tax-deductible · 100% to programs</div>
+      </div>
+    </div>
+    <div class="navbar">
+      <button class="nav-item" onclick="go('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+      <button class="nav-item" onclick="go('portal')"><div class="nav-icon">👦</div><div class="nav-label">Portal</div></button>
+      <button class="nav-item" onclick="go('messages')"><div class="nav-icon">💬</div><div class="nav-label">Messages</div><div class="nav-badge"></div></button>
+      <button class="nav-item active"><div class="nav-icon">🎁</div><div class="nav-label">Give</div></button>
+      <button class="nav-item" onclick="go('info')"><div class="nav-icon">ℹ️</div><div class="nav-label">Camp Info</div></button>
+    </div>
+  </div>
+
+  <!-- ======== DONATE THANKS ======== -->
+  <div id="sc-donate-thanks" class="screen">
+    <div class="scroll"><div class="success-wrap">
+      <div class="success-icon">💙</div>
+      <div style="font-size:22px;font-weight:700;color:var(--navy);margin-bottom:6px;">Thank you, Jordan!</div>
+      <div style="font-size:14px;color:#666;line-height:1.7;margin-bottom:4px;">Your $50 goes directly to helping a child experience the joy and growth of ESA Summer Camp.</div>
+      <div class="confirm-card">
+        <div class="c-row"><span style="color:var(--muted);">Amount</span><span style="font-weight:700;">$50</span></div>
+        <div class="c-row"><span style="color:var(--muted);">Frequency</span><span>One-time</span></div>
+        <div class="c-row"><span style="color:var(--muted);">Receipt sent to</span><span>jordan@email.com</span></div>
+        <div class="c-row"><span style="color:var(--muted);">EIN</span><span>47-5093687</span></div>
+      </div>
+      <button class="btn btn-primary" onclick="go('donate')" style="width:100%;margin-bottom:10px;">Give again</button>
+      <button class="btn btn-outline" onclick="go('home')" style="width:100%;">Back to Home</button>
+    </div></div>
+    <div class="navbar">
+      <button class="nav-item" onclick="go('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+      <button class="nav-item" onclick="go('portal')"><div class="nav-icon">👦</div><div class="nav-label">Portal</div></button>
+      <button class="nav-item" onclick="go('messages')"><div class="nav-icon">💬</div><div class="nav-label">Messages</div></button>
+      <button class="nav-item active"><div class="nav-icon">🎁</div><div class="nav-label">Give</div></button>
+      <button class="nav-item" onclick="go('info')"><div class="nav-icon">ℹ️</div><div class="nav-label">Camp Info</div></button>
+    </div>
+  </div>
+
+  <!-- ======== CAMP INFO ======== -->
+  <div id="sc-info" class="screen">
+    <div style="background:linear-gradient(160deg,var(--navy),var(--blue));padding:20px 20px 22px;color:#fff;flex-shrink:0;">
+      <img class="hero-logo" src="https://static.wixstatic.com/media/20a0b7_46521e3aac98471e8a5b383fddbbb42d~mv2.png/v1/crop/x_0,y_390,w_2500,h_1147/fill/w_154,h_71,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/ESA%20Logo.png" alt="ESA" onerror="this.style.display='none'" style="height:30px;margin-bottom:8px;">
+      <div style="font-size:18px;font-weight:700;color:#fff;">Camp Info</div>
+      <div style="font-size:12px;opacity:.8;color:#fff;margin-top:3px;">Every sport. Every day. All summer long.</div>
+    </div>
+    <div class="scroll">
+      <div style="height:8px;"></div>
+      <div class="section-hd">Camp Details</div>
+      <div class="card">
+        <div class="info-row"><div style="font-size:18px;flex-shrink:0;">📍</div><div><div style="font-size:11px;color:var(--muted);">Location</div><div style="font-size:14px;font-weight:700;color:var(--navy);">Springville Elementary</div><div style="font-size:12px;color:var(--muted);">6655 NW Joss Ave, Portland OR 97229</div></div></div>
+        <div class="info-row"><div style="font-size:18px;flex-shrink:0;">📅</div><div><div style="font-size:11px;color:var(--muted);">Dates</div><div style="font-size:14px;font-weight:700;color:var(--navy);">June 22 – August 7, 2026</div></div></div>
+        <div class="info-row"><div style="font-size:18px;flex-shrink:0;">🕙</div><div><div style="font-size:11px;color:var(--muted);">Hours</div><div style="font-size:14px;font-weight:700;color:var(--navy);">Monday – Friday, 10am – 3pm</div></div></div>
+        <div class="info-row"><div style="font-size:18px;flex-shrink:0;">📞</div><div><div style="font-size:11px;color:var(--muted);">Contact</div><div style="font-size:14px;font-weight:700;color:var(--mid);">(503) 941-0016</div><div style="font-size:12px;color:var(--mid);">info@elitesportsacademy.org</div></div></div>
+      </div>
+      <div class="section-hd">Age Groups</div>
+      <div class="age-row">
+        <div class="age-pill" style="background:#E6F1FB;color:#0C447C;">🥎 Rookie · K–1st</div>
+        <div class="age-pill" style="background:#EAF3DE;color:#27500A;">⭐ Star · 2nd–3rd</div>
+        <div class="age-pill" style="background:#FAEEDA;color:#633806;">🏅 Pro · 4th–5th</div>
+        <div class="age-pill" style="background:#f0f0f0;color:#444;">🏆 Elite · 6th–8th</div>
+      </div>
+      <div class="section-hd">Sports & Activities</div>
+      <div class="sport-grid">
+        <div class="sport-card"><div style="font-size:24px;margin-bottom:4px;">🏀</div><div style="font-size:13px;font-weight:700;color:var(--navy);">Basketball</div><div style="font-size:12px;color:#777;margin-top:3px;line-height:1.4;">Dribbling, shooting, scrimmages — 35-min sessions</div></div>
+        <div class="sport-card"><div style="font-size:24px;margin-bottom:4px;">⚽</div><div style="font-size:13px;font-weight:700;color:var(--navy);">Soccer</div><div style="font-size:12px;color:#777;margin-top:3px;line-height:1.4;">Skills, teamwork, and full-length games</div></div>
+        <div class="sport-card"><div style="font-size:24px;margin-bottom:4px;">🏈</div><div style="font-size:13px;font-weight:700;color:var(--navy);">Flag Football</div><div style="font-size:12px;color:#777;margin-top:3px;line-height:1.4;">No-tackle, fun and safe for all levels</div></div>
+        <div class="sport-card"><div style="font-size:24px;margin-bottom:4px;">🎯</div><div style="font-size:13px;font-weight:700;color:var(--navy);">Sport of the Day</div><div style="font-size:12px;color:#777;margin-top:3px;line-height:1.4;">Dodgeball, kickball, volleyball — kids choose!</div></div>
+        <div class="sport-card"><div style="font-size:24px;margin-bottom:4px;">🎮</div><div style="font-size:13px;font-weight:700;color:var(--navy);">Clubhouse</div><div style="font-size:12px;color:#777;margin-top:3px;line-height:1.4;">Video games, board games & chill time</div></div>
+        <div class="sport-card"><div style="font-size:24px;margin-bottom:4px;">📚</div><div style="font-size:13px;font-weight:700;color:var(--navy);">Classroom</div><div style="font-size:12px;color:#777;margin-top:3px;line-height:1.4;">Healthy habits, trivia & team-building</div></div>
+      </div>
+      <div class="section-hd">Also included</div>
+      <div class="card" style="margin-top:0;"><span class="chip">🎤 Talent Shows</span><span class="chip">🎨 Arts & Crafts</span><span class="chip">🏅 Camp Olympics</span><span class="chip">🌟 Guest Athletes</span><span class="chip">🛝 Playground Time</span><span class="chip">🥇 All skill levels</span></div>
+      <div class="section-hd">FAQ</div>
+      <div class="card" style="margin-top:0;">
+        <div class="faq-item" onclick="toggleFaq(this)"><div class="faq-q">What should my child bring?<em class="faq-arrow"> ›</em></div><div class="faq-a">Comfortable athletic clothes, sneakers, water bottle, sunscreen, and a packed lunch. No valuables please.</div></div>
+        <div class="faq-item" onclick="toggleFaq(this)"><div class="faq-q">Are scholarships available?<em class="faq-arrow"> ›</em></div><div class="faq-a">Yes! ESA offers sponsored spots for families who need financial assistance. Visit our Sponsor a Child page or contact us directly.</div></div>
+        <div class="faq-item" onclick="toggleFaq(this)"><div class="faq-q">Is there swimming?<em class="faq-arrow"> ›</em></div><div class="faq-a">No swimming — all activities are land-based. We welcome all abilities and adapt activities as needed.</div></div>
+        <div class="faq-item" onclick="toggleFaq(this)"><div class="faq-q">Can I do drop-in weeks?<em class="faq-arrow"> ›</em></div><div class="faq-a">Yes! Our 1-week session at $300/week is perfect for flexibility. Add more weeks anytime.</div></div>
+      </div>
+      <div style="padding:0 16px 24px;margin-top:4px;"><button class="btn btn-primary" onclick="go('register')">Register Now →</button></div>
+    </div>
+    <div class="navbar">
+      <button class="nav-item" onclick="go('home')"><div class="nav-icon">🏠</div><div class="nav-label">Home</div></button>
+      <button class="nav-item" onclick="go('portal')"><div class="nav-icon">👦</div><div class="nav-label">Portal</div></button>
+      <button class="nav-item" onclick="go('messages')"><div class="nav-icon">💬</div><div class="nav-label">Messages</div><div class="nav-badge"></div></button>
+      <button class="nav-item" onclick="go('donate')"><div class="nav-icon">🎁</div><div class="nav-label">Give</div></button>
+      <button class="nav-item active"><div class="nav-icon">ℹ️</div><div class="nav-label">Camp Info</div></button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const ALL=['home','register','reg2','reg3','reg4','success','portal','messages','thread-darius','thread-maya','thread-esa','thread-tyrell','donate','donate-thanks','info'];
+
+function go(id){
+  ALL.forEach(k=>{
+    const el=document.getElementById('sc-'+k);
+    if(el){el.style.display='none';el.classList.remove('active');}
+  });
+  const t=document.getElementById('sc-'+id);
+  if(t){t.style.display='flex';t.classList.add('active');}
+  window.scrollTo(0,0);
+}
+
+function pTab(t){
+  ['feed','skills','photos','coaches','qr','refer'].forEach(k=>{
+    const el=document.getElementById('pt-'+k);
+    if(el)el.style.display='none';
+  });
+  const el=document.getElementById('pt-'+t);if(el)el.style.display='';
+  document.querySelectorAll('#ptabs .tab').forEach((tab,i)=>{
+    tab.classList.toggle('active',['feed','skills','photos','coaches','qr','refer'][i]===t);
+  });
+}
+
+function selSess(n){
+  [1,2,3].forEach(i=>{const c=document.getElementById('s'+i);if(c)c.classList.remove('sel');});
+  const s=document.getElementById('s'+n);if(s)s.classList.add('sel');
+}
+
+function selPay(n){
+  [1,2,3].forEach(i=>{
+    const m=document.getElementById('pm'+i),r=document.getElementById('pr'+i);
+    if(m)m.classList.remove('sel');if(r)r.classList.remove('sel');
+  });
+  const m=document.getElementById('pm'+n),r=document.getElementById('pr'+n);
+  if(m)m.classList.add('sel');if(r)r.classList.add('sel');
+}
+
+function selTier(v){
+  [25,50,100,250].forEach(k=>{const el=document.getElementById('t'+k);if(el)el.classList.remove('sel');});
+  const el=document.getElementById('t'+v);if(el)el.classList.add('sel');
+  const btn=document.getElementById('donate-btn');if(btn)btn.textContent='Donate $'+v+' →';
+}
+
+function selFreq(f){
+  ['once','monthly','annual'].forEach(k=>{document.getElementById('fr-'+k).classList.remove('sel');});
+  document.getElementById('fr-'+f).classList.add('sel');
+}
+
+function toggleChk(cid,bid){
+  const b=document.getElementById(bid);if(b)b.classList.toggle('on');
+}
+
+function toggleFaq(el){el.classList.toggle('open');}
+
+function nowTime(){
+  const d=new Date();let h=d.getHours(),m=d.getMinutes(),ap=h>=12?'pm':'am';
+  h=h%12||12;return h+':'+(m<10?'0':'')+m+ap;
+}
+
+function sendMsg(prefix){
+  const inp=document.getElementById(prefix+'-in');
+  if(!inp||!inp.value.trim())return;
+  const screen=document.getElementById('sc-thread-'+prefix==='da'?'darius':prefix==='ma'?'maya':prefix==='es'?'esa':'tyrell');
+  const area=document.getElementById(prefix+'-area')||inp.closest('.screen').querySelector('.msg-area');
+  const wrap=document.createElement('div');
+  wrap.className='bubble-wrap mine';
+  wrap.innerHTML='<div><div class="bubble mine">'+inp.value+'</div><div class="b-time r">'+nowTime()+'</div></div>';
+  area.appendChild(wrap);
+  inp.value='';
+  area.scrollTop=area.scrollHeight;
+}
+
+function updateClock(){
+  const d=new Date();let h=d.getHours(),m=d.getMinutes();
+  document.getElementById('clock').textContent=h+':'+(m<10?'0':'')+m;
+}
+updateClock();setInterval(updateClock,30000);
+</script>
+</body>
+</html>
